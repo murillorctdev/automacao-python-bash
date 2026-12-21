@@ -50,7 +50,9 @@ class Resumo:
 
 def _seguro(valor: str) -> str:
     """Escapa o que vem do log (controlado por quem faz a requisição) antes de ir para o Markdown."""
-    return html.escape(str(valor)).replace("`", "&#96;").replace("|", "&#124;")
+    # Primeiro neutraliza a pontuação do Markdown com "\\", depois escapa o HTML (<, >, &, aspas).
+    texto = re.sub(r"([\\`*_{}\[\]()#+\-.!|~])", r"\\\1", str(valor))
+    return html.escape(texto)
 
 
 def analisar(linhas: Iterable[str]) -> Resumo:
