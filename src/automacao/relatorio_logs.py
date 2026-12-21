@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import html
 import json
 import re
 import sys
@@ -45,6 +46,11 @@ class Resumo:
             "top_ips": self.ips.most_common(top),
             "top_erros": self.erros.most_common(top),
         }
+
+
+def _seguro(valor: str) -> str:
+    """Escapa o que vem do log (controlado por quem faz a requisição) antes de ir para o Markdown."""
+    return html.escape(str(valor)).replace("`", "&#96;").replace("|", "&#124;")
 
 
 def analisar(linhas: Iterable[str]) -> Resumo:
@@ -94,7 +100,7 @@ def markdown(r: Resumo, top: int = 5) -> str:
                           ("IPs mais ativos", "top_ips"),
                           ("Erros mais frequentes", "top_erros")):
         out += ["", f"## {titulo}", ""]
-        out += [f"{i}. `{k}` ({n})" for i, (k, n) in enumerate(d[chave], 1)] or ["Nenhum."]
+        out += [f"{i}. <code>{_seguro(k)}</code> ({n})" for i, (k, n) in enumerate(d[chave], 1)] or ["Nenhum."]
     return "\n".join(out) + "\n"
 
 
